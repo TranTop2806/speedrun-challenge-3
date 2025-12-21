@@ -7,26 +7,27 @@ const deployRiggedRoll: DeployFunction = async function (hre: HardhatRuntimeEnvi
   const { deployer } = await hre.getNamedAccounts();
   const { deploy } = hre.deployments;
 
-  const diceGame: DiceGame = await ethers.getContract("DiceGame");
-  const diceGameAddress = await diceGame.getAddress();
+  const diceGame = await hre.ethers.getContract("DiceGame", deployer);
 
-  // Uncomment to deploy RiggedRoll contract
-  // await deploy("RiggedRoll", {
-  //   from: deployer,
-  //   log: true,
-  //   args: [diceGameAddress],
-  //   autoMine: true,
-  // });
+  await deploy("RiggedRoll", {
+    from: deployer,
+    args: [await diceGame.getAddress()],
+    log: true,
+    autoMine: true,
+  });
 
-  // const riggedRoll: RiggedRoll = await ethers.getContract("RiggedRoll", deployer);
+  const riggedRoll = await hre.ethers.getContract("RiggedRoll", deployer);
 
-  // Please replace the text "Your Address" with your own address.
-  // try {
-  //   await riggedRoll.transferOwnership("Your Address");
-  // } catch (err) {
-  //   console.log(err);
+  const frontendAddress = "0x8A5d6a69D94a13354A923f6C64e6B08081059fb6"; 
+  
+  // if (frontendAddress && frontendAddress.startsWith("0x")) {
+  //   console.log("\n Transferring ownership to frontend address...\n");
+  //   await riggedRoll.transferOwnership(frontendAddress);
   // }
 };
+
+export default deployRiggedRoll;
+deployRiggedRoll.tags = ["RiggedRoll"];
 
 export default deployRiggedRoll;
 
